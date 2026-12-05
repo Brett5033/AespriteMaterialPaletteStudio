@@ -1,0 +1,12 @@
+{
+  "name": "material-palette-studio",
+  "displayName": "Material Palette Studio",
+  "description": "Author Munsell-informed material ramps and export a shared RGB palette.",
+  "version": "0.1.0",
+  "author": { "name": "Material Palette Studio contributors" },
+  "license": "MIT AND BSD-3-Clause",
+  "categories": ["Scripts"],
+  "contributes": {
+    "scripts": [{ "path": "./main.lua" }]
+  }
+}

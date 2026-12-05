@@ -1,0 +1,5 @@
+# Preserve release payload bytes across Git line-ending settings.
+* text=auto eol=lf
+*.bin -text
+*.zip -text
+*.aseprite-extension -text

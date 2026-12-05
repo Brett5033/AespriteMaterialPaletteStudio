@@ -1,0 +1,119 @@
+{
+  "colorSpace": "sRGB",
+  "customColors": [
+    {
+      "includeInMaster": true,
+      "name": "Ink",
+      "rgb": "#1D1A28"
+    }
+  ],
+  "defaults": {
+    "highlight": {
+      "chromaMultiplier": 1,
+      "count": 2,
+      "curve": 1.5,
+      "influence": 0.29999999999999999,
+      "valueStep": 0.84999999999999998
+    },
+    "shadow": {
+      "chromaMultiplier": 1,
+      "count": 3,
+      "curve": 1.5,
+      "influence": 0.34999999999999998,
+      "valueStep": 0.84999999999999998
+    }
+  },
+  "generator": {
+    "algorithm": "munsell-occupancy-vector",
+    "algorithmVersion": 1,
+    "datasetBuildId": "sha256:794ce8bfb0d44e3769d22f94daca9d5333f09462206b6835cb3e866a8dde3ab6",
+    "datasetId": "munsell-renotation-1943"
+  },
+  "lighting": {
+    "dark": "#283B52",
+    "light": "#F4E7C8"
+  },
+  "materials": [
+    {
+      "baseRgb": "#A88563",
+      "category": "Mineral",
+      "generated": {
+        "diagnostics": [],
+        "fingerprint": "fnv1a32:7b05afd7",
+        "shades": [
+          {
+            "offset": -3,
+            "rgb": "#564847"
+          },
+          {
+            "offset": -2,
+            "rgb": "#715C4F"
+          },
+          {
+            "offset": -1,
+            "rgb": "#8D7059"
+          },
+          {
+            "offset": 0,
+            "rgb": "#A88563"
+          },
+          {
+            "offset": 1,
+            "rgb": "#C09B72"
+          },
+          {
+            "offset": 2,
+            "rgb": "#D7B27E"
+          }
+        ]
+      },
+      "id": "mat-sandstone",
+      "manualShades": {},
+      "name": "Sandstone",
+      "overrides": {}
+    },
+    {
+      "baseRgb": "#397A70",
+      "category": "Metal",
+      "generated": {
+        "diagnostics": [],
+        "fingerprint": "fnv1a32:c61ce42b",
+        "shades": [
+          {
+            "offset": -3,
+            "rgb": "#213537"
+          },
+          {
+            "manual": true,
+            "offset": -2,
+            "rgb": "#194646"
+          },
+          {
+            "offset": -1,
+            "rgb": "#31625D"
+          },
+          {
+            "offset": 0,
+            "rgb": "#397A70"
+          },
+          {
+            "offset": 1,
+            "rgb": "#509182"
+          },
+          {
+            "offset": 2,
+            "rgb": "#6DA792"
+          }
+        ]
+      },
+      "id": "mat-patina",
+      "manualShades": {
+        "-2": "#194646"
+      },
+      "name": "Patina",
+      "overrides": {}
+    }
+  ],
+  "projectName": "Workshop",
+  "schemaVersion": 1
+}

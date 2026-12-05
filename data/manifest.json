@@ -1,0 +1,16 @@
+{
+  "modelFormat": "mps-xy-knots-1",
+  "modelBytes": 185296,
+  "modelSha256": "794ce8bfb0d44e3769d22f94daca9d5333f09462206b6835cb3e866a8dde3ab6",
+  "modelCrc32": "18fa1566",
+  "sourceSha256": "934edacc4c8d13644ef788654c3bab61d06bd3469bff2e13582f1d4a2aaf48e5",
+  "sourceUrl": "https://github.com/colour-science/colour/blob/v0.4.6/colour/notation/datasets/munsell/all.py",
+  "sourceLicense": "BSD-3-Clause",
+  "illuminant": "CIE Illuminant C, CIE 1931 2 Degree, Bradford-adapted to D65 for sRGB",
+  "generator": {
+    "algorithm": "munsell-occupancy-vector",
+    "algorithmVersion": 1,
+    "datasetId": "munsell-renotation-1943",
+    "datasetBuildId": "sha256:794ce8bfb0d44e3769d22f94daca9d5333f09462206b6835cb3e866a8dde3ab6"
+  }
+}
