@@ -8,7 +8,8 @@ offline in Lua and supports authoring with no sprite open.
 ## Install
 
 Install [MaterialPaletteStudio-0.1.0.aseprite-extension](dist/MaterialPaletteStudio-0.1.0.aseprite-extension)
-through **Edit > Preferences > Extensions > Add Extension**. Open **File >
+through **Edit > Preferences > Extensions > Add Extension**. In the color bar,
+open **Palette Options > Open Material Palette Studio**, or use **File >
 Material Palette Studio**. The scripts deployment opens the same window from
 **File > Scripts > MaterialPaletteStudio**. The dialog stays open while you draw.
 

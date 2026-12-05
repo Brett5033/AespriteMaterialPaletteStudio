@@ -5,6 +5,7 @@ if target then
     session = assert(dofile(target))
 else
     assert(app.command.MaterialPaletteStudio, "The extension did not register its Aseprite command.")
+    assert(app.command.OpenMaterialPaletteStudio, "The extension did not register its palette menu command.")
     session = assert(dofile(app.fs.joinPath(root, "runtime.lua")).new(root))
 end
 
