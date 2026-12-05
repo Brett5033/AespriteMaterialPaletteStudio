@@ -1,7 +1,7 @@
 return function(load)
   local codec = load("lib/project_json.lua")
   local files = load("lib/palette_files.lua")
-  local M = {schemaVersion = 1}
+  local M = {schemaVersion = 1, defaultReactivity = 50, defaultTonalContrast = 50}
   local sides = {"shadow", "highlight"}
   local keys = {"count", "valueStep", "influence", "curve", "chromaMultiplier"}
   local bounds = {
@@ -107,9 +107,20 @@ return function(load)
 
   function M.resolveSettings(project, material)
     local settings = copy(project.defaults)
+    local reactivity = material.reactivity or M.defaultReactivity
+    local contrast = (material.tonalContrast or M.defaultTonalContrast) / M.defaultTonalContrast
+    local stepMultiplier = contrast < 1 and 0.25 + 0.75 * contrast or contrast
     for _, side in ipairs(sides) do
       for key, value in pairs((material.overrides or {})[side] or {}) do
         settings[side][key] = value
+      end
+      settings[side].valueStep = settings[side].valueStep * stepMultiplier
+      local influence = settings[side].influence
+      if reactivity < M.defaultReactivity then
+        settings[side].influence = influence * (reactivity / M.defaultReactivity)
+      elseif reactivity > M.defaultReactivity then
+        local amount = (reactivity - M.defaultReactivity) / M.defaultReactivity
+        settings[side].influence = influence + (1 - influence) * amount
       end
     end
     return settings
@@ -199,6 +210,12 @@ return function(load)
       errorAt(path .. ".category", "must be text.")
     end
     if not M.normalizeRgb(material.baseRgb) then errorAt(path .. ".baseRgb", "must be #RRGGBB.") end
+    if material.reactivity ~= nil and not integer(material.reactivity, 0, 100) then
+      errorAt(path .. ".reactivity", "must be a whole number from 0 to 100.")
+    end
+    if material.tonalContrast ~= nil and not integer(material.tonalContrast, 0, 100) then
+      errorAt(path .. ".tonalContrast", "must be a whole number from 0 to 100.")
+    end
     if material.overrides ~= nil then checkSettings(material.overrides, path .. ".overrides", false, errorAt) end
     if material.manualShades ~= nil then
       if codec.isObject(material.manualShades) then

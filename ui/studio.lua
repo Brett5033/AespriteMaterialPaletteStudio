@@ -54,6 +54,14 @@ return function(load)
     end
   end
 
+  local function swatches(shades)
+    local colors = {}
+    for _, shade in ipairs(shades) do
+      colors[#colors + 1] = asepritePalette.color(shade.rgb)
+    end
+    return colors
+  end
+
   local function fileDialog(parent, title, action, initial, extension, save)
     local picker = Dialog{title=title, parent=parent}
     local path
@@ -258,6 +266,12 @@ return function(load)
     if material then
       self.dialog:modify{id="base", color=asepritePalette.color(material.baseRgb)}
     end
+    self.dialog:modify{id="reactivity",
+      value=material and material.reactivity or project.defaultReactivity,
+      enabled=material ~= nil}
+    self.dialog:modify{id="tonalContrast",
+      value=material and material.tonalContrast or project.defaultTonalContrast,
+      enabled=material ~= nil}
     self.dialog:modify{
       id="materialCategory",
       text=material and shortLabel(material.category or "", 46) or "",
@@ -285,11 +299,15 @@ return function(load)
     self:refreshMaterial()
   end
 
-  function Studio:previewAfterEdit()
-    self:markDirty()
+  function Studio:previewAfterEdit(immediate)
+    if not self.dirty then self:markDirty() end
     self.previewDirty = true
     self.previewTimer:stop()
-    self.previewTimer:start()
+    if immediate then
+      self:drawPreview()
+    else
+      self.previewTimer:start()
+    end
   end
 
   function Studio:editMaterial(creating)
@@ -372,13 +390,6 @@ return function(load)
     local compare = Dialog{title="Regenerate Material Library", parent=self.dialog}
     compare:label{text=string.format("%d changed  |  %d new  |  %d unchanged",
       changed, missing, #previews - changed - missing)}
-    local function swatches(shades)
-      local colors = {}
-      for _, shade in ipairs(shades) do
-        colors[#colors + 1] = asepritePalette.color(shade.rgb)
-      end
-      return colors
-    end
     local function display(index)
       local material, preview = self.project.materials[index], previews[index]
       local saved = material.generated and material.generated.shades or {}
@@ -731,6 +742,17 @@ return function(load)
     local dialog = Dialog{title=TITLE, resizeable=true, onclose=function() self:onDialogClose() end}
     self.dialog = dialog
 
+    local function materialSlider(id, label, midpoint)
+      dialog:slider{id=id, label=label, min=0, max=100, value=midpoint,
+        onchange=guarded(function()
+          local material = self:activeMaterial()
+          local value = dialog.data[id]
+          if not material or value == (material[id] or midpoint) then return end
+          material[id] = value ~= midpoint and value or nil
+          self:previewAfterEdit(true)
+        end)}
+    end
+
     dialog:button{text="New project", onclick=guarded(function() self:newProject() end)}
     dialog:button{text="Open", onclick=guarded(function() self:openProject() end)}
     dialog:button{text="Save", onclick=guarded(function() self:saveProject(false) end)}
@@ -809,10 +831,18 @@ return function(load)
       self:previewAfterEdit()
       self:refreshMaterial()
     end)}
+    materialSlider("reactivity", "Light response", project.defaultReactivity)
+    dialog:label{text="0 Matte  /  100 Shiny"}
+    materialSlider("tonalContrast", "Tonal contrast", project.defaultTonalContrast)
+    dialog:label{text="0 Low  /  100 High"}
     dialog:label{id="rampSettingsSummary", label="Settings"}
     dialog:button{id="rampSettings", text="Edit ramp settings", onclick=guarded(function()
       local material = self:activeMaterial()
-      local overrides = settings.edit(dialog, self.project.defaults, material.overrides)
+      local draft = project.copy(material)
+      local overrides = settings.edit(dialog, self.project.defaults, material.overrides, function(candidate)
+        draft.overrides = candidate
+        return swatches(self:generatePreview(draft).shades)
+      end)
       if overrides then
         material.overrides = overrides
         self:markDirty()
@@ -820,7 +850,10 @@ return function(load)
       end
     end)}
     dialog:button{id="inherit", text="Reset to defaults", onclick=guarded(function()
-      self:activeMaterial().overrides = {}
+      local material = self:activeMaterial()
+      material.overrides = {}
+      material.reactivity = nil
+      material.tonalContrast = nil
       self:markDirty()
       self:refreshMaterial()
     end)}

@@ -23,10 +23,17 @@ operation.
    includes two materials and a locked shade.
 2. Set **Dark** and **Light**. Use **Edit defaults** to adjust the inherited ramp
    settings. Each material starts with three shadows and two highlights.
-3. Add a material and choose its **Base**, or use the foreground color. **Edit
-   ramp settings** allows each side to override the default count, value step,
-   lighting influence, influence curve and chroma multiplier. **Reset to
-   defaults** restores inheritance. A count can be zero through eight.
+3. Add a material and choose its **Base**, or use the foreground color. Drag
+   **Light response** from **Matte** (0) to **Shiny** (100) to control how much
+   the project lighting tints the ramp. **Tonal contrast** scales the shadow
+   and highlight value steps together, from one-quarter at 0 to double at 100.
+   Both sliders update the ramp as you drag and use the configured settings at
+   50. **Edit ramp settings** has separate shadow and highlight contrast
+   sliders with a live preview before you apply the changes. It also lets you
+   enter exact value steps and tune
+   each side's count, lighting influence, curve and chroma multiplier. A count
+   can be zero through eight. **Reset to defaults** restores inheritance and
+   centers both sliders.
 4. Pick a swatch to use its color in the sprite editor. The shade selector also
    shows the signed offset, HEX and approximate Munsell HVC. Use **Lock shade** to
    set an exact RGB override. Locks for offsets outside the current shade count
@@ -45,11 +52,12 @@ operation.
    65,535 colors. Save and Apply leave published files alone. Export prompts
    before overwriting an existing file.
 
-Project JSON stores definitions, signed shade locks, the model identity and any
-kept ramp snapshots. Optional `exportTargets` entries for `gpl`, `json` and
-`png` are relative to the project file. The export dialog starts there and
-allows a different destination. Move the project and its relative output
-directories together to carry the paths to another checkout.
+Project JSON stores definitions, material light response and tonal contrast,
+signed shade locks, the model identity and kept ramp snapshots. Optional
+`exportTargets` entries for `gpl`, `json` and `png` are relative to the project
+file. The export dialog starts there and allows a different destination. Move
+the project and its relative output directories together to carry the paths to
+another checkout.
 
 ## Build and deploy
 

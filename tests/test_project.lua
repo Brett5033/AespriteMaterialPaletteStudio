@@ -39,6 +39,7 @@ local function run()
   local material = p.materials[1]
   material.category = "Mineral"
   material.overrides.shadow = {count = 1, influence = 0.55}
+  material.overrides.highlight = {valueStep = 0.6}
   material.manualShades["-2"] = "#220011"
   assert(project.resolveSettings(p, material).shadow.count == 1)
   assert(project.resolveSettings(p, material).shadow.valueStep == p.defaults.shadow.valueStep)
@@ -49,6 +50,41 @@ local function run()
   project.acceptPreview(material, preview)
   assert(project.previewStatus(p, material) == "current")
   local savedFingerprint = material.generated.fingerprint
+
+  local legacy = assert(project.load(app.fs.joinPath(root, "examples", "Workshop.palette-project.json")))
+  for _, item in ipairs(legacy.materials) do
+    assert(item.reactivity == nil and item.tonalContrast == nil)
+    assert(project.previewStatus(legacy, item) == "current")
+  end
+  material.reactivity = project.defaultReactivity
+  assert(project.previewStatus(p, material) == "current")
+  for _, sample in ipairs({{0, 0, 0}, {25, 0.275, 0.15}, {75, 0.775, 0.65}, {100, 1, 1}}) do
+    material.reactivity = sample[1]
+    local resolved = project.resolveSettings(p, material)
+    assert(math.abs(resolved.shadow.influence - sample[2]) < 1e-12)
+    assert(math.abs(resolved.highlight.influence - sample[3]) < 1e-12)
+    assert(resolved.shadow.count == 1 and resolved.shadow.valueStep == p.defaults.shadow.valueStep)
+    assert(project.previewStatus(p, material) == "changed")
+  end
+  assert(material.overrides.shadow.influence == 0.55 and p.defaults.highlight.influence == 0.30)
+  material.reactivity = nil
+  assert(project.previewStatus(p, material) == "current")
+
+  material.tonalContrast = project.defaultTonalContrast
+  assert(project.previewStatus(p, material) == "current")
+  for _, sample in ipairs({{0, 0.25}, {25, 0.625}, {75, 1.5}, {100, 2}}) do
+    material.tonalContrast = sample[1]
+    local resolved = project.resolveSettings(p, material)
+    assert(resolved.shadow.valueStep == p.defaults.shadow.valueStep * sample[2])
+    assert(resolved.highlight.valueStep == material.overrides.highlight.valueStep * sample[2])
+    assert(resolved.shadow.count == 1 and resolved.highlight.count == p.defaults.highlight.count)
+    assert(resolved.shadow.influence == 0.55 and resolved.highlight.influence == 0.30)
+    assert(project.previewStatus(p, material) == "changed")
+  end
+  assert(p.defaults.shadow.valueStep == 0.85 and material.overrides.highlight.valueStep == 0.6)
+  material.tonalContrast = nil
+  assert(project.previewStatus(p, material) == "current")
+
   p.lighting.dark = "#112233"
   assert(project.previewStatus(p, material) == "changed")
   local changed = project.previewAll(p, generate)
@@ -65,6 +101,10 @@ local function run()
   duplicate.manualShades["-2"] = "#000000"
   assert(material.manualShades["-2"] == "#220011")
   assert(project.removeMaterial(p, 2) == duplicate)
+  p.materials[2].reactivity = 0
+  p.materials[3].reactivity = 75
+  p.materials[2].tonalContrast = 0
+  p.materials[3].tonalContrast = 100
   p.customColors[1] = {name = "Test Accent", rgb = "#010203", includeInMaster = false}
 
   local path = app.fs.joinPath(original, "Authoring", "Six.palette-project.json")
@@ -82,6 +122,12 @@ local function run()
   assert(reopened.materials[1].id == material.id and reopened.materials[1].category == "Mineral")
   assert(reopened.materials[1].baseRgb == "#ABCDEF" and reopened.materials[1].manualShades["-2"] == "#220011")
   assert(reopened.materials[1].generated.fingerprint == changed[1].fingerprint)
+  assert(reopened.materials[1].reactivity == nil)
+  assert(reopened.materials[2].reactivity == 0 and reopened.materials[3].reactivity == 75)
+  assert(project.resolveSettings(reopened, reopened.materials[2]).shadow.influence == 0)
+  assert(reopened.materials[1].tonalContrast == nil)
+  assert(reopened.materials[2].tonalContrast == 0 and reopened.materials[3].tonalContrast == 100)
+  assert(project.resolveSettings(reopened, reopened.materials[2]).shadow.valueStep == 0.85 * 0.25)
   assert(reopened.customColors[1].includeInMaster == false and reopened.generator.datasetBuildId == "test-fixture")
 
   local trial = project.copy(reopened)
@@ -93,6 +139,17 @@ local function run()
   assert(#project.validate(trial).errors > 0)
   trial.defaults.shadow.count = 2.5
   assert(#project.validate(trial).errors > 0)
+  trial = project.copy(reopened)
+  for _, invalid in ipairs({-1, 101, 25.5, "75", false}) do
+    trial.materials[1].reactivity = invalid
+    local errors = project.validate(trial).errors
+    assert(#errors == 1 and errors[1]:find("materials[1].reactivity", 1, true))
+    trial.materials[1].reactivity = nil
+    trial.materials[1].tonalContrast = invalid
+    errors = project.validate(trial).errors
+    assert(#errors == 1 and errors[1]:find("materials[1].tonalContrast", 1, true))
+    trial.materials[1].tonalContrast = nil
+  end
   trial = project.copy(reopened)
   trial.exportTargets.json = "C:/Absolute.json"
   assert(#project.validate(trial).errors > 0)
