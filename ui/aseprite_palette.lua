@@ -24,7 +24,7 @@ return function(load)
     return true
   end
 
-  function M.apply(sprite, colors, replace)
+  function M.apply(sprite, colors, replace, keepDuplicates)
     local supported, reason = M.availability(sprite)
     if not supported then return nil, reason end
     if #colors == 0 then return nil, "The palette has no colors." end
@@ -38,14 +38,14 @@ return function(load)
         for index = 0, existingCount - 1 do
           local color = current:getColor(index)
           entries[index + 1] = color
-          seen[M.hex(color)] = true
+          if not keepDuplicates then seen[M.hex(color)] = true end
         end
       end
     end
 
     for _, rgb in ipairs(colors) do
       local hex = rgb:upper()
-      if replace or not seen[hex] then
+      if replace or keepDuplicates or not seen[hex] then
         entries[#entries + 1] = M.color(hex)
         seen[hex] = true
       end

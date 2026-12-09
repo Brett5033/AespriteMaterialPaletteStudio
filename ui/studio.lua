@@ -501,22 +501,24 @@ return function(load)
   function Studio:showMaster()
     local result = self:buildPalette(true)
     local count = #result.colors
+    local columns = result.columns or SWATCHES_PER_ROW
     local window = Dialog{title="Master Palette Preview", parent=self.dialog}
-    local page, pages = 1, math.max(1, math.ceil(count / (2 * SWATCHES_PER_ROW)))
-    window:label{text=string.format("%d unique color(s)  |  %d duplicate(s) removed",
-      count, result.duplicateCount)}
+    local page, pages = 1, math.max(1, math.ceil(count / (2 * columns)))
+    window:label{text=string.format("%d swatches  |  %d columns", count, columns)}
+    window:newrow()
     window:shades{id="row1", onclick=pickDrawingColor}
     window:newrow()
     window:shades{id="row2", onclick=pickDrawingColor}
+    window:newrow()
     window:label{id="page"}
     local function display()
-      local start = (page - 1) * 2 * SWATCHES_PER_ROW + 1
+      local start = (page - 1) * 2 * columns + 1
       for row = 1, 2 do
         local entries = {}
-        for index = start, math.min(start + SWATCHES_PER_ROW - 1, count) do
+        for index = start, math.min(start + columns - 1, count) do
           entries[#entries + 1] = asepritePalette.color(result.colors[index])
         end
-        start = start + SWATCHES_PER_ROW
+        start = start + columns
         window:modify{id="row" .. row, colors=entries, visible=#entries > 0}
       end
       window:modify{id="page", text=string.format("Page %d of %d", page, pages), visible=pages > 1}
@@ -543,7 +545,7 @@ return function(load)
       return
     end
     local selected = self:buildPalette(master)
-    local count, err = asepritePalette.apply(sprite, selected.colors, replace)
+    local count, err = asepritePalette.apply(sprite, selected.colors, replace, master)
     if not count then
       report(err)
       return
@@ -599,7 +601,7 @@ return function(load)
     end
 
     local result = self:buildPalette(master)
-    local ok, err = exporter.write(path, format, result.colors, result.names, title, exists)
+    local ok, err = exporter.write(path, format, result.colors, result.names, title, exists, nil, result.columns)
     if not ok then
       report(err)
       return

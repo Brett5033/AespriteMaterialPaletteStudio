@@ -45,10 +45,15 @@ operation.
    generates results for materials without a kept ramp.
 6. **Append** or **Replace** can apply either the current ramp or master palette
    to an RGB sprite. Applying uses one undo action. Replacement requires
-   confirmation. Master colors follow the library order, followed by included
-   custom colors, with the first occurrence of each exact RGB color retained.
+   confirmation. The master palette keeps every material swatch in library
+   order, including shared colors. Each material gets a row sized to the
+   project defaults, with black shadow padding and white highlight padding.
+   Longer ramps widen the rows to fit. Included custom colors follow the
+   material rows. Match the Aseprite color bar width to the column count shown
+   in **Master preview** to see one row per material after **Replace**.
 7. Use the ramp's **Export GPL** or the master's **Export** to write the current
    preview. The master supports GPL, RGB JSON and an exact, opaque PNG strip.
+   The master GPL includes the column count.
    The PNG is one row, with one pixel per color from left to right, up to
    65,535 colors. Save and Apply leave published files alone. Export prompts
    before overwriting an existing file.

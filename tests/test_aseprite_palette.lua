@@ -42,6 +42,20 @@ app.command.Undo()
 assert(#sprite.palettes[1] == 5)
 assert(sprite.cels[1].image:getPixel(0, 0) == originalPixel)
 
+local master = {"#000000", slate, "#FFFFFF", "#000000", ochre, "#FFFFFF"}
+assert(studioPalette.apply(sprite, master, false, true) == #master)
+current = sprite.palettes[1]
+assert(#current == 5 + #master and current:getColor(0).alpha == 77)
+for index, rgb in ipairs(master) do
+  assert(studioPalette.hex(current:getColor(5 + index - 1)) == rgb)
+end
+assert(studioPalette.apply(sprite, master, true, true) == #master)
+current = sprite.palettes[1]
+assert(#current == #master)
+for index, rgb in ipairs(master) do
+  assert(studioPalette.hex(current:getColor(index - 1)) == rgb)
+end
+
 local large = {}
 for index = 1, 300 do large[index] = string.format("#%06X", index) end
 assert(studioPalette.apply(sprite, large, true) == 300)

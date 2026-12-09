@@ -13,8 +13,9 @@ return function(load)
     return type(value) == "string" and value:gsub("[%c]", " ") or fallback
   end
 
-  local function gpl(colors, names, title)
-    local lines = {"GIMP Palette", "Name: " .. lineText(title, "Material Palette"), "Columns: 0", "#"}
+  local function gpl(colors, names, title, columns)
+    local lines = {"GIMP Palette", "Name: " .. lineText(title, "Material Palette"),
+      "Columns: " .. (columns or 0), "#"}
     for i, rgb in ipairs(colors) do
       local r, g, b = channels(rgb)
       lines[#lines + 1] = string.format("%3d %3d %3d\t%s", r, g, b, lineText(names and names[i], rgb))
@@ -34,7 +35,7 @@ return function(load)
     return true
   end
 
-  function M.write(path, format, colors, names, title, overwrite, jsonCodec)
+  function M.write(path, format, colors, names, title, overwrite, jsonCodec, columns)
     if format ~= "gpl" and format ~= "json" and format ~= "png" then
       return nil, "Choose GPL, JSON, or PNG export."
     end
@@ -42,12 +43,10 @@ return function(load)
       return nil, "Choose a filename ending in ." .. format .. "."
     end
     if not codec.isArray(colors) or #colors == 0 then return nil, "Add colors before exporting the palette." end
-    local normalized, seen = codec.array(), {}
+    local normalized = codec.array()
     for i, value in ipairs(colors) do
       local rgb = project.normalizeRgb(value)
       if not rgb then return nil, "Palette color " .. i .. " must be #RRGGBB." end
-      if seen[rgb] then return nil, "Palette color " .. rgb .. " occurs more than once." end
-      seen[rgb] = true
       normalized[i] = rgb
     end
     if format == "png" and #normalized > M.maxStripWidth then
@@ -55,7 +54,7 @@ return function(load)
     end
     local function writeTemporary(temporary)
       if format == "png" then return png(temporary, normalized) end
-      local bytes = format == "gpl" and gpl(normalized, names, title)
+      local bytes = format == "gpl" and gpl(normalized, names, title, columns)
         or codec.encode({schemaVersion = 1, colorSpace = "sRGB", colors = normalized}, jsonCodec)
       return files.write(temporary, bytes)
     end
